@@ -1,0 +1,34 @@
+name: Build Pocket Home OS
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install GBDK-2020
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://github.com/gbdk-2020/gbdk-2020/releases/download/4.4.0/gbdk-linux64.tar.gz
+          tar -xzf gbdk-linux64.tar.gz
+          echo "$PWD/gbdk/bin" >> "$GITHUB_PATH"
+
+      - name: Compile Game Boy ROM
+        run: lcc -o pocket-home.gb main.c
+
+      - name: Show ROM size
+        run: ls -lh pocket-home.gb
+
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-home-rom
+          path: pocket-home.gb
